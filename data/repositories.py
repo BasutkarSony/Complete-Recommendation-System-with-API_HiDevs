@@ -71,14 +71,28 @@ class InteractionRepository:
         interaction_type,
         rating,
     ):
-        interaction = Interaction(
-            user_id=user_id,
-            content_id=content_id,
-            type=interaction_type,
-            rating=rating,
+        # Check if interaction already exists
+        interaction = (
+            self.db.query(Interaction)
+            .filter(
+                Interaction.user_id == user_id,
+                Interaction.content_id == content_id
+            )
+            .first()
         )
 
-        self.db.add(interaction)
+        if interaction:
+            interaction.type = interaction_type
+            interaction.rating = rating
+        else:
+            interaction = Interaction(
+                user_id=user_id,
+                content_id=content_id,
+                type=interaction_type,
+                rating=rating,
+            )
+            self.db.add(interaction)
+
         self.db.commit()
         self.db.refresh(interaction)
 

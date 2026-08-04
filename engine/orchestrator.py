@@ -1,3 +1,5 @@
+from typing import Any
+
 from data.database import SessionLocal
 from data.models import Interaction
 from data.repositories import (
@@ -21,7 +23,7 @@ class RecommendationOrchestrator:
     Main orchestration layer for the recommendation system.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.db = SessionLocal()
 
         # Repository Layer
@@ -35,18 +37,31 @@ class RecommendationOrchestrator:
 
         self.scorer = RecommendationScorer()
 
-        self.scorer.add_scorer("Relevance", relevance, 0.5)
-        self.scorer.add_scorer("Popularity", popularity, 0.3)
-        self.scorer.add_scorer("Recency", recency, 0.2)
+        self.scorer.add_scorer(
+            "Relevance",
+            relevance,
+            0.5,
+        )
 
-        # Cache
-        self.cache = {}
+        self.scorer.add_scorer(
+            "Popularity",
+            popularity,
+            0.3,
+        )
 
-        # Initialize recommendation engine
+        self.scorer.add_scorer(
+            "Recency",
+            recency,
+            0.2,
+        )
+
+        # In-memory cache
+        self.cache: dict[int, list[dict[str, Any]]] = {}
+
         self.initialize()
 
-    def initialize(self):
-        """Load data into the candidate generator."""
+    def initialize(self) -> None:
+        """Load database data into the recommendation engine."""
 
         interactions = self.db.query(Interaction).all()
         contents = self.content_repo.get_all_content()
@@ -56,12 +71,22 @@ class RecommendationOrchestrator:
             contents,
         )
 
-    def get_candidates(self, user_id):
+    def get_candidates(
+        self,
+        user_id: int,
+    ) -> list[int]:
         """Return candidate items."""
-        return self.candidate_generator.hybrid_candidates(user_id)
 
-    def get_recommendations(self, user_id, limit=10):
-        """Return ranked recommendations."""
+        return self.candidate_generator.hybrid_candidates(
+            user_id
+        )
+
+    def get_recommendations(
+        self,
+        user_id: int,
+        limit: int = 10,
+    ) -> list[dict[str, Any]]:
+        """Generate ranked recommendations."""
 
         if user_id in self.cache:
             return self.cache[user_id][:limit]
@@ -71,7 +96,10 @@ class RecommendationOrchestrator:
         contents = self.content_repo.get_all_content()
 
         popularity_scores = {
-            content.id: min(content.popularity / 100.0, 1.0)
+            content.id: min(
+                content.popularity / 100.0,
+                1.0,
+            )
             for content in contents
         }
 
@@ -98,7 +126,12 @@ class RecommendationOrchestrator:
 
         return recommendations
 
-    def record_feedback(self, user_id, content_id, rating):
+    def record_feedback(
+        self,
+        user_id: int,
+        content_id: int,
+        rating: int,
+    ) -> None:
         """Record user feedback."""
 
         self.interaction_repo.record_interaction(
@@ -108,10 +141,12 @@ class RecommendationOrchestrator:
             rating=rating,
         )
 
-        # Clear cache for updated recommendations
+        # Clear cached recommendations
         self.cache.pop(user_id, None)
 
-    def close(self):
+    def close(self) -> None:
+        """Close database session."""
+
         self.db.close()
 
 
@@ -120,12 +155,15 @@ if __name__ == "__main__":
     orchestrator = RecommendationOrchestrator()
 
     print("Recommendations for User 1")
+
     recommendations = orchestrator.get_recommendations(1)
 
     for recommendation in recommendations:
         print(recommendation)
 
-    print("\nRecommendations for Cold Start User")
+    print()
+
+    print("Recommendations for Cold Start User")
 
     recommendations = orchestrator.get_recommendations(99)
 

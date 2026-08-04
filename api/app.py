@@ -1,10 +1,12 @@
 from flask import Flask, jsonify, request
 import logging
+import os
+from dotenv import load_dotenv
 import time
 import uuid
 
 from engine.orchestrator import RecommendationOrchestrator
-
+load_dotenv()
 app = Flask(__name__)
 
 # Configure logging
@@ -13,8 +15,8 @@ logging.basicConfig(level=logging.INFO)
 # Initialize recommendation engine
 engine = RecommendationOrchestrator()
 
-# Simple API Key
-API_KEY = "hidevs123"
+# API Key (can be overridden using environment variable)
+API_KEY = os.getenv("API_KEY", "hidevs123")
 
 
 def validate_api_key():
@@ -28,6 +30,21 @@ def before_request():
     logging.info(
         f"[{request.request_id}] {request.method} {request.path}"
     )
+
+
+@app.get("/")
+def home():
+    return jsonify({
+        "service": "Complete Recommendation System API",
+        "status": "running",
+        "version": "1.0",
+        "endpoints": [
+            "/health",
+            "/metrics",
+            "/recommend/<user_id>",
+            "/feedback"
+        ]
+    })
 
 
 @app.get("/health")

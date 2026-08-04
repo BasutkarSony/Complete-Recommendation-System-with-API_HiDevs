@@ -2,9 +2,9 @@
 
 ## Project Overview
 
-This project implements a production-ready recommendation system using **Python, SQLite, SQLAlchemy, and Flask**. It integrates recommendation engine components including similarity calculation, candidate generation, weighted scoring, ranking, caching, evaluation metrics, and a REST API.
+This project implements a production-ready recommendation system using **Python, Flask, SQLAlchemy, and SQLite**. It combines multiple recommendation techniques including collaborative filtering, content-based filtering, popularity-based recommendations, and weighted ranking to generate personalized recommendations.
 
-The system demonstrates how modern recommendation platforms generate personalized recommendations while supporting cold-start users, recommendation explanations, user feedback recording, and API-based access.
+The system follows a modular architecture with a Repository Pattern, REST API, recommendation engine, evaluation metrics, automated testing, and environment-based configuration.
 
 ---
 
@@ -18,13 +18,14 @@ The system demonstrates how modern recommendation platforms generate personalize
 ## Technologies Used
 
 ### Programming Language
-- Python
+- Python 3.12
 
 ### Frameworks & Libraries
 - Flask
 - SQLAlchemy
 - Requests
 - Faker
+- python-dotenv
 
 ### Database
 - SQLite
@@ -32,6 +33,9 @@ The system demonstrates how modern recommendation platforms generate personalize
 ### Testing
 - Pytest
 - Coverage
+
+### DevOps
+- Docker
 
 ### Version Control
 - Git
@@ -42,9 +46,9 @@ The system demonstrates how modern recommendation platforms generate personalize
 ## Features
 
 ### Data Layer
-- SQLite database with normalized schema
+- SQLite database
 - SQLAlchemy ORM
-- Repository Pattern implementation
+- Repository Pattern
 - Seed data generation
 
 ### Recommendation Engine
@@ -53,27 +57,33 @@ The system demonstrates how modern recommendation platforms generate personalize
 - Popularity-Based Recommendation
 - Hybrid Recommendation Strategy
 - Candidate Generation
-- Recommendation Ranking
 - Weighted Recommendation Scoring
+- Recommendation Ranking
 - Recommendation Explanations
 - Cold Start Handling
 - In-Memory Caching
 
 ### REST API
+- Home Endpoint
 - Health Check Endpoint
 - Recommendation Endpoint
-- Feedback Submission Endpoint
-- System Metrics Endpoint
-- JSON Responses
+- Feedback Endpoint
+- Metrics Endpoint
 - API Key Authentication
 - Request Logging
 - Request ID Generation
+- JSON Responses
 - Error Handling
 
 ### Evaluation
 - Precision@K
 - Recall@K
 - NDCG@K
+
+### Additional Features
+- Automated Unit Testing
+- Docker Support
+- Environment Configuration (.env)
 
 ---
 
@@ -83,24 +93,27 @@ The system demonstrates how modern recommendation platforms generate personalize
 Complete-Recommendation-System-with-API_HiDevs/
 
 ├── api/
+│   ├── __init__.py
 │   └── app.py
 ├── data/
 │   ├── database.py
 │   ├── models.py
 │   └── repositories.py
 ├── engine/
-│   ├── similarity.py
 │   ├── candidate_gen.py
-│   ├── scorer.py
 │   ├── evaluator.py
-│   └── orchestrator.py
+│   ├── orchestrator.py
+│   ├── scorer.py
+│   └── similarity.py
 ├── scripts/
-│   ├── seed_data.py
-│   └── evaluate.py
+│   ├── evaluate.py
+│   └── seed_data.py
 ├── tests/
+│   ├── test_api.py
 │   ├── test_data.py
-│   ├── test_engine.py
-│   └── test_api.py
+│   └── test_engine.py
+├── Dockerfile
+├── .env.example
 ├── evaluation_report.md
 ├── postman_collection.json
 ├── recommendation.db
@@ -112,7 +125,15 @@ Complete-Recommendation-System-with-API_HiDevs/
 
 ## Installation
 
-Install the required dependencies.
+Clone the repository:
+
+```bash
+git clone https://github.com/BasutkarSony/Complete-Recommendation-System-with-API_HiDevs.git
+
+cd Complete-Recommendation-System-with-API_HiDevs
+```
+
+Install dependencies:
 
 ```bash
 pip install -r requirements.txt
@@ -120,9 +141,27 @@ pip install -r requirements.txt
 
 ---
 
+## Environment Configuration
+
+Create a `.env` file using the example configuration.
+
+```bash
+cp .env.example .env
+```
+
+Example:
+
+```text
+API_KEY=hidevs123
+FLASK_ENV=development
+PORT=5000
+```
+
+---
+
 ## Initialize Database
 
-Create the database and seed it with sample data.
+Generate and seed the SQLite database.
 
 ```bash
 python -m scripts.seed_data
@@ -138,10 +177,26 @@ Start the Flask REST API.
 python -m api.app
 ```
 
-The application runs on:
+The application runs at:
 
 ```
 http://127.0.0.1:5000
+```
+
+---
+
+## Docker
+
+Build the Docker image:
+
+```bash
+docker build -t recommendation-api .
+```
+
+Run the container:
+
+```bash
+docker run -p 5000:5000 recommendation-api
 ```
 
 ---
@@ -158,7 +213,7 @@ http://127.0.0.1:5000
 
 ### API Authentication
 
-The recommendation and feedback endpoints require the following header:
+Protected endpoints require the following header:
 
 ```text
 X-API-Key: hidevs123
@@ -168,25 +223,31 @@ X-API-Key: hidevs123
 
 ## Running Tests
 
-Run all project test modules.
+Run all automated tests:
 
 ```bash
-python -m tests.test_data
-python -m tests.test_engine
-python -m tests.test_api
+python -m pytest -v
+```
+
+Run individual test suites:
+
+```bash
+python -m pytest tests/test_data.py -v
+python -m pytest tests/test_engine.py -v
+python -m pytest tests/test_api.py -v
 ```
 
 ---
 
 ## Evaluation
 
-Run the recommendation evaluation module.
+Run the evaluation module:
 
 ```bash
 python -m scripts.evaluate
 ```
 
-The evaluation module implements recommendation quality metrics including:
+Implemented metrics:
 
 - Precision@K
 - Recall@K
@@ -194,21 +255,45 @@ The evaluation module implements recommendation quality metrics including:
 
 ---
 
-## Sample Recommendation Request
+## Project Verification
+
+Run the recommendation engine:
+
+```bash
+python -m engine.orchestrator
+```
+
+Run the API:
+
+```bash
+python -m api.app
+```
+
+Health Check:
+
+```bash
+curl http://127.0.0.1:5000/health
+```
+
+Metrics:
+
+```bash
+curl http://127.0.0.1:5000/metrics
+```
+
+Recommendations:
 
 ```bash
 curl -H "X-API-Key: hidevs123" http://127.0.0.1:5000/recommend/1
 ```
 
----
-
-## Sample Feedback Request
+Submit Feedback:
 
 ```bash
 curl -X POST http://127.0.0.1:5000/feedback \
 -H "Content-Type: application/json" \
 -H "X-API-Key: hidevs123" \
--d '{"user_id":1,"content_id":5,"rating":5}'
+-d '{"user_id":1,"content_id":20,"rating":5}'
 ```
 
 ---
@@ -216,13 +301,14 @@ curl -X POST http://127.0.0.1:5000/feedback \
 ## Project Deliverables
 
 - Complete Recommendation Engine
+- REST API
 - SQLite Database
 - Repository Pattern
-- REST API
 - Recommendation Evaluation
-- Unit Tests
+- Automated Unit Tests
+- Docker Configuration
+- Environment Configuration
 - Postman Collection
 - Evaluation Report
 - Documentation
 - Demo Video
-
