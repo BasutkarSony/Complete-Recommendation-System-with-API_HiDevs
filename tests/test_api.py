@@ -35,7 +35,7 @@ def test_metrics(client):
 def test_invalid_api_key(client):
     response = client.get(
         "/recommend/1",
-        headers={"X-API-Key": "wrongkey"}
+        headers={"X-API-Key": "wrongkey"},
     )
 
     assert response.status_code == 401
@@ -44,7 +44,7 @@ def test_invalid_api_key(client):
 def test_recommend(client):
     response = client.get(
         "/recommend/1",
-        headers={"X-API-Key": "hidevs123"}
+        headers={"X-API-Key": "hidevs123"},
     )
 
     assert response.status_code == 200
@@ -58,8 +58,8 @@ def test_feedback(client):
         json={
             "user_id": 1,
             "content_id": 20,
-            "rating": 5
-        }
+            "rating": 5,
+        },
     )
 
     assert response.status_code == 200
