@@ -97,7 +97,7 @@ def feedback():
             "error": "Invalid API Key"
         }), 401
 
-    data = request.get_json()
+    data = request.get_json(silent=True)
 
     if not data:
         return jsonify({
