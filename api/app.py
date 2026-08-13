@@ -19,13 +19,13 @@ engine = RecommendationOrchestrator()
 API_KEY = os.getenv("API_KEY", "hidevs123")
 
 
-def validate_api_key():
+def validate_api_key() -> bool:
     key = request.headers.get("X-API-Key")
     return key == API_KEY
 
 
 @app.before_request
-def before_request():
+def before_request() -> None:
     request.request_id = str(uuid.uuid4())
     logging.info(
         f"[{request.request_id}] {request.method} {request.path}"
