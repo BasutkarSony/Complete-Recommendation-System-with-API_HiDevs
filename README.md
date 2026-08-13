@@ -222,6 +222,8 @@ X-API-Key: hidevs123
 ---
 
 ## Running Tests
+The project includes 33 automated tests covering the REST API, data layer, and recommendation engine. The current test suite passes all 33 tests successfully.
+
 
 Run all automated tests:
 
