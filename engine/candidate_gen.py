@@ -63,17 +63,33 @@ class CandidateGenerator:
         if not history:
             return self.popularity_candidates(limit)
 
-        candidates: set[int] = set()
+        candidate_scores: dict[int, float] = {}
 
         for other_user, items in self.user_history.items():
 
             if other_user == user_id:
                 continue
 
-            if history & items:
-                candidates.update(items - history)
+            overlap = history & items
 
-        return list(candidates)[:limit]
+            if not overlap:
+                continue
+
+            similarity = len(overlap) / len(history | items)
+
+            for item in items - history:
+                candidate_scores[item] = (
+                    candidate_scores.get(item, 0.0)
+                    + similarity
+                )
+
+        ranked_candidates = sorted(
+            candidate_scores,
+            key=candidate_scores.get,
+            reverse=True,
+        )
+
+        return ranked_candidates[:limit]
 
     def content_based_candidates(
         self,
