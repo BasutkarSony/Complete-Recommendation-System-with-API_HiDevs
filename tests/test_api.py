@@ -114,7 +114,7 @@ def test_feedback(client):
         headers={"X-API-Key": "hidevs123"},
         json={
             "user_id": 1,
-            "content_id": 20,
+            "content_id": 10,
             "rating": 5,
         },
     )
